@@ -1,0 +1,392 @@
+<div class="admin-page">
+  <header class="admin-topbar">
+    <div class="admin-container topbar-inner">
+      <a routerLink="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v18H4.5A2.5 2.5 0 0 1 2 18.5v-13Z" />
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v18h6.5a2.5 2.5 0 0 0 2.5-2.5v-13Z" />
+          </svg>
+        </span>
+        <strong>{{ i18n.t().brandName }}</strong>
+      </a>
+
+      <div class="topbar-actions">
+        <button type="button" class="utility-btn" (click)="i18n.toggle()">
+          {{ i18n.t().switchLangLabel }}
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="themeService.toggle()"
+          [attr.aria-label]="themeService.theme() === 'light' ? i18n.t().toggleThemeDark : i18n.t().toggleThemeLight"
+        >
+          @if (themeService.theme() === 'light') {
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          } @else {
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          }
+        </button>
+
+        <a routerLink="/" class="back-btn">{{ i18n.t().adminBackToSite }}</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-container main-content">
+    @if (!authenticated()) {
+      <section class="login-card">
+        <div class="login-icon">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </div>
+        <p class="eyebrow">{{ i18n.t().adminLoginEyebrow }}</p>
+        <h1>{{ i18n.t().adminLoginTitle }}</h1>
+        <p class="subtitle">{{ i18n.t().adminLoginSubtitle }}</p>
+
+        <form (ngSubmit)="login()">
+          <label class="field">
+            <span>{{ i18n.t().adminPasswordLabel }}</span>
+            <input
+              name="password"
+              type="password"
+              [(ngModel)]="password"
+              autocomplete="current-password"
+              [placeholder]="i18n.t().adminPasswordPlaceholder"
+              required
+            />
+          </label>
+
+          @if (toast()) {
+            <p class="toast error">{{ toast() }}</p>
+          }
+
+          <button type="submit" class="btn btn-primary btn-block" [disabled]="busy()">
+            {{ busy() ? i18n.t().adminLoginBusy : i18n.t().adminLoginBtn }}
+          </button>
+        </form>
+      </section>
+    } @else {
+      <!-- Header -->
+      <div class="dashboard-header">
+        <div>
+          <p class="eyebrow">{{ i18n.t().adminEyebrow }}</p>
+          <h1>{{ i18n.t().adminTitle }}</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="refresh()">
+            {{ i18n.t().adminRefresh }}
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="openNewBookForm()">
+            + {{ i18n.t().adminAddBookBtn }}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">
+            {{ i18n.t().adminLogout }}
+          </button>
+        </div>
+      </div>
+
+      @if (toast()) {
+        <div class="toast-banner" [class.error]="toastType() === 'error'">
+          <span>{{ toast() }}</span>
+          <button type="button" (click)="toast.set('')">×</button>
+        </div>
+      }
+
+      <!-- Stats KPIs -->
+      @if (stats(); as s) {
+        <section class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">{{ i18n.t().statTotalBooks }}</span>
+            <strong>{{ s.totalBooks }}</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">{{ i18n.t().statActiveBooks }}</span>
+            <strong class="text-success">{{ s.activeBooks }}</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">{{ i18n.t().statReservations }}</span>
+            <strong>{{ s.totalReservations }}</strong>
+          </article>
+          <article class="stat-card highlight">
+            <span class="stat-label">{{ i18n.t().statNewReservations }}</span>
+            <strong class="text-accent">{{ s.newReservations }}</strong>
+          </article>
+        </section>
+      }
+
+      <!-- Add / Edit Book Form Panel -->
+      @if (formOpen()) {
+        <section class="panel form-panel">
+          <div class="panel-header">
+            <h2>{{ editingBookId() ? i18n.t().adminEditBookTitle : i18n.t().adminAddBookTitle }}</h2>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="cancelEdit()">
+              {{ i18n.t().adminCancelEdit }}
+            </button>
+          </div>
+
+          <form class="book-form" (ngSubmit)="saveBook()">
+            <label class="field">
+              <span>{{ i18n.t().adminFieldTitleAr }} *</span>
+              <input name="title" [(ngModel)]="draft.title" required maxlength="180" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldTitleEn }}</span>
+              <input name="titleEn" [(ngModel)]="draft.titleEn" maxlength="180" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldAuthorAr }} *</span>
+              <input name="author" [(ngModel)]="draft.author" required maxlength="120" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldAuthorEn }}</span>
+              <input name="authorEn" [(ngModel)]="draft.authorEn" maxlength="120" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldCategory }} *</span>
+              <input name="category" [(ngModel)]="draft.category" list="admin-categories" required maxlength="80" />
+              <datalist id="admin-categories">
+                @for (cat of uniqueCategories(); track cat) {
+                  <option [value]="cat"></option>
+                }
+              </datalist>
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldCategoryEn }}</span>
+              <input name="categoryEn" [(ngModel)]="draft.categoryEn" maxlength="80" />
+            </label>
+
+            <label class="field">
+              <span>{{ i18n.t().adminFieldLanguage }}</span>
+              <select name="language" [(ngModel)]="draft.language">
+                <option value="ar">{{ i18n.t().langArabic }}</option>
+                <option value="en">{{ i18n.t().langEnglish }}</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldYear }}</span>
+              <input name="year" type="number" [(ngModel)]="draft.year" min="500" max="2030" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldPages }}</span>
+              <input name="pages" type="number" [(ngModel)]="draft.pages" min="1" max="20000" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldRating }}</span>
+              <input name="rating" type="number" step="0.1" [(ngModel)]="draft.rating" min="0" max="5" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldPrice }}</span>
+              <input name="price" type="number" step="1" [(ngModel)]="draft.price" min="0" />
+            </label>
+            <label class="field">
+              <span>{{ i18n.t().adminFieldCoverUrl }}</span>
+              <input name="coverUrl" [(ngModel)]="draft.coverUrl" placeholder="/covers/... or https://..." />
+            </label>
+
+            <label class="field span-2">
+              <span>{{ i18n.t().adminFieldDescAr }}</span>
+              <textarea name="description" [(ngModel)]="draft.description" rows="2" maxlength="2000"></textarea>
+            </label>
+            <label class="field span-2">
+              <span>{{ i18n.t().adminFieldDescEn }}</span>
+              <textarea name="descriptionEn" [(ngModel)]="draft.descriptionEn" rows="2" maxlength="2000"></textarea>
+            </label>
+
+            <label class="checkbox-field span-2">
+              <input name="featured" type="checkbox" [(ngModel)]="draft.featured" />
+              <span>{{ i18n.t().adminFieldFeatured }}</span>
+            </label>
+
+            <div class="form-submit-row span-2">
+              <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                {{ editingBookId() ? i18n.t().adminSaveBook : i18n.t().adminAddBookBtn }}
+              </button>
+              <button type="button" class="btn btn-secondary" (click)="cancelEdit()">
+                {{ i18n.t().adminCancelEdit }}
+              </button>
+            </div>
+          </form>
+        </section>
+      }
+
+      <!-- Tabs -->
+      <div class="tabs-bar">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'books'"
+          (click)="activeTab.set('books')"
+        >
+          {{ i18n.t().adminTabBooks }}
+          <span>{{ books().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'reservations'"
+          (click)="activeTab.set('reservations')"
+        >
+          {{ i18n.t().adminTabReservations }}
+          <span>{{ reservations().length }}</span>
+        </button>
+      </div>
+
+      <!-- Books Tab -->
+      @if (activeTab() === 'books') {
+        <section class="panel">
+          <div class="panel-toolbar">
+            <input
+              type="search"
+              class="search-field"
+              [placeholder]="i18n.t().adminSearchBooks"
+              [ngModel]="bookSearch()"
+              (ngModelChange)="bookSearch.set($event)"
+            />
+            <div class="segmented">
+              <button type="button" [class.active]="bookStatusFilter() === ''" (click)="bookStatusFilter.set('')">
+                {{ i18n.t().adminFilterAll }}
+              </button>
+              <button type="button" [class.active]="bookStatusFilter() === 'active'" (click)="bookStatusFilter.set('active')">
+                {{ i18n.t().adminFilterActive }}
+              </button>
+              <button type="button" [class.active]="bookStatusFilter() === 'hidden'" (click)="bookStatusFilter.set('hidden')">
+                {{ i18n.t().adminFilterHidden }}
+              </button>
+            </div>
+          </div>
+
+          <div class="items-list">
+            @for (book of filteredBooks(); track book.id) {
+              <article class="book-row" [class.is-hidden]="book.active === false">
+                <div class="row-cover">
+                  @if (book.coverUrl) {
+                    <img [src]="book.coverUrl" [alt]="displayBookTitle(book)" loading="lazy" />
+                  } @else {
+                    <span class="mini-placeholder">?</span>
+                  }
+                </div>
+
+                <div class="row-main">
+                  <div class="row-title-line">
+                    <strong>{{ displayBookTitle(book) }}</strong>
+                    @if (book.featured) {
+                      <span class="pill pill-accent">★ {{ i18n.t().featuredBadge }}</span>
+                    }
+                    @if (book.active === false) {
+                      <span class="pill pill-danger">{{ i18n.t().adminHiddenBadge }}</span>
+                    }
+                  </div>
+                  <small>{{ displayBookAuthor(book) }} · {{ displayBookCategory(book) }} · {{ book.language === 'en' ? 'EN' : 'AR' }}</small>
+                  @if (book.price || book.rating) {
+                    <small class="meta-muted">
+                      @if (book.rating) { ★ {{ book.rating }} }
+                      @if (book.price) { · {{ book.price }} {{ i18n.t().priceSuffix }} }
+                    </small>
+                  }
+                </div>
+
+                <div class="row-actions">
+                  <button type="button" class="action-btn" (click)="toggleBookFeatured(book)">
+                    {{ book.featured ? i18n.t().adminActionUnfeature : i18n.t().adminActionFeature }}
+                  </button>
+                  <button type="button" class="action-btn" (click)="editBook(book)">
+                    {{ i18n.t().adminActionEdit }}
+                  </button>
+                  <button type="button" class="action-btn" (click)="toggleBookActive(book)">
+                    {{ book.active === false ? i18n.t().adminActionShow : i18n.t().adminActionHide }}
+                  </button>
+                  <button type="button" class="action-btn danger" (click)="deleteBook(book)">
+                    {{ i18n.t().adminActionDelete }}
+                  </button>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty-msg">{{ i18n.t().adminNoBooks }}</p>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Reservations Tab -->
+      @if (activeTab() === 'reservations') {
+        <section class="panel">
+          <div class="panel-toolbar">
+            <input
+              type="search"
+              class="search-field"
+              [placeholder]="i18n.t().adminSearchReservations"
+              [ngModel]="reservationSearch()"
+              (ngModelChange)="reservationSearch.set($event)"
+            />
+            <select
+              class="status-filter"
+              [ngModel]="reservationStatusFilter()"
+              (ngModelChange)="reservationStatusFilter.set($event)"
+            >
+              <option value="">{{ i18n.t().adminFilterAll }}</option>
+              <option value="new">{{ i18n.t().statusNew }}</option>
+              <option value="confirmed">{{ i18n.t().statusConfirmed }}</option>
+              <option value="fulfilled">{{ i18n.t().statusFulfilled }}</option>
+              <option value="cancelled">{{ i18n.t().statusCancelled }}</option>
+            </select>
+          </div>
+
+          <div class="items-list">
+            @for (item of filteredReservations(); track item.id) {
+              <article class="reservation-row">
+                <div class="row-main">
+                  <div class="row-title-line">
+                    <strong>{{ displayReservationBook(item) }}</strong>
+                    <span class="pill" [ngClass]="'status-' + item.status">{{ statusLabel(item.status) }}</span>
+                    <span class="pill pill-subtle">
+                      {{ item.paymentMethod === 'paymob' ? i18n.t().paymentCardBadge : i18n.t().paymentCodBadge }}
+                    </span>
+                    <span class="pill" [ngClass]="'pay-' + (item.paymentStatus || 'unpaid')">
+                      {{ paymentStatusLabel(item) }}
+                    </span>
+                  </div>
+                  <small>
+                    {{ item.name }} · {{ item.phone }}
+                    @if (item.email) { · {{ item.email }} }
+                    @if (item.amount) { · {{ item.amount }} {{ i18n.t().priceSuffix }} }
+                  </small>
+                  @if (item.note) {
+                    <small class="res-note">"{{ item.note }}"</small>
+                  }
+                  <small class="meta-muted">{{ item.createdAt | date: 'medium' }}</small>
+                </div>
+
+                <div class="row-actions">
+                  <select
+                    class="status-select"
+                    [ngModel]="item.status"
+                    (ngModelChange)="updateReservation(item, $event)"
+                  >
+                    <option value="new">{{ i18n.t().statusNew }}</option>
+                    <option value="confirmed">{{ i18n.t().statusConfirmed }}</option>
+                    <option value="fulfilled">{{ i18n.t().statusFulfilled }}</option>
+                    <option value="cancelled">{{ i18n.t().statusCancelled }}</option>
+                  </select>
+                  <button type="button" class="action-btn danger" (click)="deleteReservation(item)">
+                    {{ i18n.t().adminActionDelete }}
+                  </button>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty-msg">{{ i18n.t().adminNoReservations }}</p>
+            }
+          </div>
+        </section>
+      }
+    }
+  </main>
+</div>

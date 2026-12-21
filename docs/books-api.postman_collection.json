@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "Books Library API",
+    "description": "Full-stack bilingual library catalog, reservation, Paymob payment, email queue, and admin CRUD API built with Node.js, Express 5, and MongoDB.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "bookId", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "adminPassword", "value": "change-me" }
+  ],
+  "item": [
+    {
+      "name": "Public Catalog",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories"
+          }
+        },
+        {
+          "name": "List Books (Search / Filter / Sort)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books?search=&category=&language=&sort=featured&page=1&limit=50"
+          }
+        },
+        {
+          "name": "Get Single Book",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books/{{bookId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations & Payments",
+      "item": [
+        {
+          "name": "Payments Config",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/config"
+          }
+        },
+        {
+          "name": "Create COD Reservation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"name\": \"Test Reader\",\n  \"email\": \"reader@example.com\",\n  \"phone\": \"01012345678\",\n  \"note\": \"Evening delivery preferred\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations"
+          }
+        },
+        {
+          "name": "Start Paymob Card Checkout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"name\": \"Test Reader\",\n  \"email\": \"reader@example.com\",\n  \"phone\": \"01012345678\",\n  \"note\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/paymob/checkout"
+          }
+        },
+        {
+          "name": "Get Paymob Payment Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/paymob/status/{{reservationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (Cookie Authenticated)",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/login"
+          }
+        },
+        {
+          "name": "Admin Session",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/session"
+          }
+        },
+        {
+          "name": "Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        },
+        {
+          "name": "List Admin Books",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/books"
+          }
+        },
+        {
+          "name": "Create Book",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"كتاب جديد\",\n  \"titleEn\": \"New Book\",\n  \"author\": \"المؤلف\",\n  \"authorEn\": \"Author Name\",\n  \"category\": \"روايات\",\n  \"categoryEn\": \"Novels\",\n  \"language\": \"ar\",\n  \"year\": 2025,\n  \"pages\": 300,\n  \"rating\": 4.7,\n  \"price\": 200,\n  \"featured\": false,\n  \"description\": \"وصف مختصر للكتاب.\",\n  \"descriptionEn\": \"Short book synopsis.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/books"
+          }
+        },
+        {
+          "name": "Update Book",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"featured\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/books/{{bookId}}"
+          }
+        },
+        {
+          "name": "Delete Book",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/admin/books/{{bookId}}"
+          }
+        },
+        {
+          "name": "List Reservations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/reservations"
+          }
+        },
+        {
+          "name": "Update Reservation Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/reservations/{{reservationId}}"
+          }
+        },
+        {
+          "name": "Delete Reservation",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/admin/reservations/{{reservationId}}"
+          }
+        },
+        {
+          "name": "Admin Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/logout"
+          }
+        }
+      ]
+    }
+  ]
+}

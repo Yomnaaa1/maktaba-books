@@ -1,0 +1,628 @@
+<div class="site-shell">
+  <!-- Navbar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#" [attr.aria-label]="i18n.t().brandName">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v18H4.5A2.5 2.5 0 0 1 2 18.5v-13Z" />
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v18h6.5a2.5 2.5 0 0 0 2.5-2.5v-13Z" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>{{ i18n.t().brandName }}</strong>
+          <small>{{ i18n.t().brandTagline }}</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#featured">{{ i18n.t().navFeatured }}</a>
+        <a href="#books">{{ i18n.t().navCatalog }}</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="utility-btn"
+          (click)="i18n.toggle()"
+          [attr.aria-label]="i18n.t().switchLangLabel"
+          title="Switch language"
+        >
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+          </svg>
+          <span>{{ i18n.t().switchLangLabel }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="themeService.toggle()"
+          [attr.aria-label]="themeService.theme() === 'light' ? i18n.t().toggleThemeDark : i18n.t().toggleThemeLight"
+          [title]="themeService.theme() === 'light' ? i18n.t().toggleThemeDark : i18n.t().toggleThemeLight"
+        >
+          @if (themeService.theme() === 'light') {
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          } @else {
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          }
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (paymentBanner(); as banner) {
+    <div class="payment-return-banner" [ngClass]="'banner-' + banner.type" role="status">
+      <div class="container banner-inner">
+        <span>{{ banner.text }}</span>
+        <button type="button" (click)="paymentBanner.set(null)" aria-label="Dismiss">×</button>
+      </div>
+    </div>
+  }
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow-pill">
+            <span class="dot"></span>
+            {{ i18n.t().heroEyebrow }}
+          </span>
+          <h1>
+            {{ i18n.t().heroTitleStart }}<span class="accent-serif">{{ i18n.t().heroTitleAccent }}</span>
+          </h1>
+          <p class="hero-subtitle">{{ i18n.t().heroSubtitle }}</p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#books">
+              <span>{{ i18n.t().heroPrimaryCta }}</span>
+              <svg class="icon-sm dir-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+            <a class="btn btn-secondary" href="#featured">{{ i18n.t().heroSecondaryCta }}</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>{{ allBooksCount() || totalBooks() || 29 }}+</strong>
+              <span>{{ i18n.t().heroStatBooks }}</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <strong>{{ categories().length || 6 }}</strong>
+              <span>{{ i18n.t().heroStatCategories }}</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <strong>AR / EN</strong>
+              <span>{{ i18n.t().heroStatLangs }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          @if (heroShowcase().length > 0) {
+            <div class="cover-fan">
+              @for (book of heroShowcase(); track book.id; let idx = $index) {
+                <button
+                  type="button"
+                  class="fan-card"
+                  [class.fan-0]="idx === 0"
+                  [class.fan-1]="idx === 1"
+                  [class.fan-2]="idx === 2"
+                  (click)="openDetails(book)"
+                >
+                  @if (coverSrc(book)) {
+                    <img [src]="coverSrc(book)" [alt]="displayTitle(book)" (error)="onCoverError(book)" />
+                  } @else {
+                    <div class="cover-fallback" [ngClass]="coverTone(book)">
+                      <span class="fb-cat">{{ displayCategory(book) }}</span>
+                      <strong>{{ displayTitle(book) }}</strong>
+                      <small>{{ displayAuthor(book) }}</small>
+                    </div>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Picks -->
+    @if (featuredBooks().length > 0) {
+      <section class="section section-featured" id="featured">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="section-eyebrow">{{ i18n.t().featuredEyebrow }}</p>
+              <h2>{{ i18n.t().featuredTitle }}</h2>
+            </div>
+          </div>
+
+          <div class="featured-grid">
+            @for (book of featuredBooks().slice(0, 4); track book.id) {
+              <article class="featured-card" (click)="openDetails(book)">
+                <div class="featured-cover">
+                  @if (coverSrc(book)) {
+                    <img
+                      [src]="coverSrc(book)"
+                      [alt]="displayTitle(book)"
+                      loading="lazy"
+                      (error)="onCoverError(book)"
+                    />
+                  } @else {
+                    <div class="cover-fallback" [ngClass]="coverTone(book)">
+                      <span class="fb-cat">{{ displayCategory(book) }}</span>
+                      <strong>{{ displayTitle(book) }}</strong>
+                      <small>{{ displayAuthor(book) }}</small>
+                    </div>
+                  }
+                </div>
+                <div class="featured-meta">
+                  <div class="chip-row">
+                    <span class="badge badge-accent">{{ i18n.t().featuredBadge }}</span>
+                    @if (book.rating) {
+                      <span class="rating-pill">
+                        <svg class="icon-sm star" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                        </svg>
+                        {{ book.rating.toFixed(1) }}
+                      </span>
+                    }
+                  </div>
+                  <h3>{{ displayTitle(book) }}</h3>
+                  <p class="featured-author">{{ displayAuthor(book) }}</p>
+                  <p class="featured-desc">{{ displayDescription(book) }}</p>
+                  <div class="featured-footer">
+                    @if (book.price) {
+                      <span class="price">{{ book.price }} <small>{{ i18n.t().priceSuffix }}</small></span>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      (click)="$event.stopPropagation(); openBooking(book)"
+                    >
+                      {{ i18n.t().reserveBtn }}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Catalog -->
+    <section class="section catalog-section" id="books">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">{{ i18n.t().catalogEyebrow }}</p>
+            <h2>{{ i18n.t().catalogTitle }}</h2>
+          </div>
+          <p class="results-count" aria-live="polite">
+            <strong>{{ totalBooks() }}</strong> {{ i18n.t().booksCountSuffix }}
+          </p>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="catalog-toolbar">
+          <label class="search-input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              [placeholder]="i18n.t().searchPlaceholder"
+              [ngModel]="query()"
+              (ngModelChange)="onQueryChange($event)"
+            />
+            @if (query()) {
+              <button type="button" class="clear-search" (click)="onQueryChange('')" aria-label="Clear">
+                ×
+              </button>
+            }
+          </label>
+
+          <div class="toolbar-selects">
+            <div class="segmented" role="group" [attr.aria-label]="i18n.t().languageLabel">
+              <button type="button" [class.active]="selectedLanguage() === ''" (click)="selectLanguage('')">
+                {{ i18n.t().allLanguages }}
+              </button>
+              <button type="button" [class.active]="selectedLanguage() === 'ar'" (click)="selectLanguage('ar')">
+                {{ i18n.t().langArabic }}
+              </button>
+              <button type="button" [class.active]="selectedLanguage() === 'en'" (click)="selectLanguage('en')">
+                {{ i18n.t().langEnglish }}
+              </button>
+            </div>
+
+            <select
+              class="sort-select"
+              [ngModel]="sortBy()"
+              (ngModelChange)="onSortChange($event)"
+              aria-label="Sort books"
+            >
+              <option value="featured">{{ i18n.t().sortFeatured }}</option>
+              <option value="rating">{{ i18n.t().sortRating }}</option>
+              <option value="newest">{{ i18n.t().sortNewest }}</option>
+              <option value="title">{{ i18n.t().sortTitle }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category chips -->
+        <div class="category-chips" role="tablist">
+          <button
+            type="button"
+            class="cat-chip"
+            [class.active]="selectedCategory() === ''"
+            (click)="selectCategory('')"
+          >
+            {{ i18n.t().allCategories }}
+            <span>{{ allBooksCount() }}</span>
+          </button>
+          @for (cat of categories(); track cat.category) {
+            <button
+              type="button"
+              class="cat-chip"
+              [class.active]="selectedCategory() === cat.category"
+              (click)="selectCategory(cat.category)"
+            >
+              {{ displayCategoryLabel(cat) }}
+              <span>{{ cat.count }}</span>
+            </button>
+          }
+          @if (hasActiveFilters()) {
+            <button type="button" class="reset-chip" (click)="resetFilters()">
+              × {{ i18n.t().resetFilters }}
+            </button>
+          }
+        </div>
+
+        <!-- Book Grid -->
+        @if (loading()) {
+          <div class="book-grid">
+            @for (item of skeletonItems; track item) {
+              <div class="skeleton-card">
+                <div class="skeleton skeleton-cover"></div>
+                <div class="skeleton skeleton-line short"></div>
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line medium"></div>
+                <div class="skeleton skeleton-btn"></div>
+              </div>
+            }
+          </div>
+        } @else if (loadError()) {
+          <div class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <h3>{{ i18n.t().apiErrorNotice }}</h3>
+            <button type="button" class="btn btn-secondary" (click)="loadBooks()">
+              {{ i18n.t().adminRefresh }}
+            </button>
+          </div>
+        } @else if (books().length === 0) {
+          <div class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <h3>{{ i18n.t().emptyBooksTitle }}</h3>
+            <p>{{ i18n.t().emptyBooksDesc }}</p>
+            <button type="button" class="btn btn-secondary" (click)="resetFilters()">
+              {{ i18n.t().resetFilters }}
+            </button>
+          </div>
+        } @else {
+          <div class="book-grid">
+            @for (book of books(); track book.id) {
+              <article class="book-card">
+                <button
+                  type="button"
+                  class="cover-btn"
+                  (click)="openDetails(book)"
+                  [attr.aria-label]="displayTitle(book)"
+                >
+                  <div class="cover-frame">
+                    @if (coverSrc(book)) {
+                      <img
+                        [src]="coverSrc(book)"
+                        [alt]="displayTitle(book)"
+                        loading="lazy"
+                        (error)="onCoverError(book)"
+                      />
+                    } @else {
+                      <div class="cover-fallback" [ngClass]="coverTone(book)">
+                        <span class="fb-cat">{{ displayCategory(book) }}</span>
+                        <strong>{{ displayTitle(book) }}</strong>
+                        <small>{{ displayAuthor(book) }}</small>
+                      </div>
+                    }
+                    <span class="lang-tag">{{ book.language === 'en' ? 'EN' : 'AR' }}</span>
+                    @if (book.rating) {
+                      <span class="cover-rating">
+                        <svg class="icon-sm star" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                        </svg>
+                        {{ book.rating.toFixed(1) }}
+                      </span>
+                    }
+                  </div>
+                </button>
+
+                <div class="book-info">
+                  <p class="book-category">{{ displayCategory(book) }}</p>
+                  <h3 class="book-title" (click)="openDetails(book)">{{ displayTitle(book) }}</h3>
+                  <p class="book-author">{{ displayAuthor(book) }}</p>
+
+                  <div class="book-meta-row">
+                    @if (book.price) {
+                      <span class="price">{{ book.price }} <small>{{ i18n.t().priceSuffix }}</small></span>
+                    } @else if (book.year) {
+                      <span class="year-tag">{{ book.year }}</span>
+                    }
+                    @if (book.pages) {
+                      <span class="pages-tag">{{ book.pages }} {{ i18n.t().pagesSuffix }}</span>
+                    }
+                  </div>
+
+                  <div class="card-actions">
+                    <button type="button" class="btn btn-primary btn-sm flex-1" (click)="openBooking(book)">
+                      {{ i18n.t().reserveBtn }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      (click)="openDetails(book)"
+                      [attr.aria-label]="i18n.t().detailsBtn"
+                    >
+                      {{ i18n.t().detailsBtn }}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v18H4.5A2.5 2.5 0 0 1 2 18.5v-13Z" />
+          <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v18h6.5a2.5 2.5 0 0 0 2.5-2.5v-13Z" />
+        </svg>
+        <strong>{{ i18n.t().brandName }}</strong>
+      </div>
+
+      <div class="footer-meta">
+        <span>{{ i18n.t().footerRights }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Book Details Dialog -->
+  <dialog
+    #detailsDialog
+    class="modal details-modal"
+    (click)="onDialogBackdropClick($event, detailsDialog)"
+  >
+    @if (detailsBook(); as book) {
+      <div class="modal-surface details-grid" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="modal-close"
+          (click)="closeDetails()"
+          [attr.aria-label]="i18n.t().closeLabel"
+        >
+          ×
+        </button>
+
+        <div class="details-cover">
+          @if (coverSrc(book)) {
+            <img [src]="coverSrc(book)" [alt]="displayTitle(book)" (error)="onCoverError(book)" />
+          } @else {
+            <div class="cover-fallback large" [ngClass]="coverTone(book)">
+              <span class="fb-cat">{{ displayCategory(book) }}</span>
+              <strong>{{ displayTitle(book) }}</strong>
+              <small>{{ displayAuthor(book) }}</small>
+            </div>
+          }
+        </div>
+
+        <div class="details-body">
+          <div class="chip-row">
+            <span class="badge">{{ displayCategory(book) }}</span>
+            <span class="badge badge-subtle">{{ book.language === 'en' ? i18n.t().langEnglish : i18n.t().langArabic }}</span>
+            @if (book.featured) {
+              <span class="badge badge-accent">{{ i18n.t().featuredBadge }}</span>
+            }
+          </div>
+
+          <h2>{{ displayTitle(book) }}</h2>
+          @if (displaySubtitle(book)) {
+            <p class="alt-title">{{ displaySubtitle(book) }}</p>
+          }
+          <p class="details-author">{{ displayAuthor(book) }}</p>
+
+          @if (displayDescription(book)) {
+            <p class="details-desc">{{ displayDescription(book) }}</p>
+          }
+
+          <dl class="details-specs">
+            @if (book.rating) {
+              <div>
+                <dt>{{ i18n.t().ratingLabel }}</dt>
+                <dd>★ {{ book.rating.toFixed(1) }} / 5</dd>
+              </div>
+            }
+            @if (book.year) {
+              <div>
+                <dt>{{ i18n.t().yearLabel }}</dt>
+                <dd>{{ book.year }}</dd>
+              </div>
+            }
+            @if (book.pages) {
+              <div>
+                <dt>{{ i18n.t().pagesLabel }}</dt>
+                <dd>{{ book.pages }}</dd>
+              </div>
+            }
+            @if (book.isbn) {
+              <div>
+                <dt>{{ i18n.t().isbnLabel }}</dt>
+                <dd>{{ book.isbn }}</dd>
+              </div>
+            }
+          </dl>
+
+          <div class="details-cta-row">
+            <div>
+              @if (book.price) {
+                <div class="price price-lg">{{ book.price }} <small>{{ i18n.t().priceSuffix }}</small></div>
+              }
+              <span class="stock-pill">{{ i18n.t().inStock }}</span>
+            </div>
+            <button type="button" class="btn btn-primary" (click)="reserveFromDetails()">
+              {{ i18n.t().reserveBtn }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </dialog>
+
+  <!-- Reservation Dialog -->
+  <dialog
+    #reservationDialog
+    class="modal booking-modal"
+    (click)="onDialogBackdropClick($event, reservationDialog)"
+  >
+    @if (selectedBook(); as book) {
+      <form class="modal-surface booking-form" (click)="$event.stopPropagation()" (ngSubmit)="submitBooking()">
+        <button
+          type="button"
+          class="modal-close"
+          (click)="closeBooking()"
+          [attr.aria-label]="i18n.t().closeLabel"
+        >
+          ×
+        </button>
+
+        <p class="section-eyebrow">{{ i18n.t().bookingEyebrow }}</p>
+        <h2>{{ displayTitle(book) }}</h2>
+        <p class="booking-book-author">{{ displayAuthor(book) }}</p>
+        <p class="booking-subtitle">{{ i18n.t().bookingSubtitle }}</p>
+
+        <label class="field">
+          <span>{{ i18n.t().bookingNameLabel }}</span>
+          <input
+            name="customerName"
+            [(ngModel)]="customerName"
+            required
+            minlength="2"
+            maxlength="100"
+            autocomplete="name"
+            [placeholder]="i18n.t().bookingNamePlaceholder"
+          />
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t().bookingEmailLabel }}</span>
+          <input
+            name="customerEmail"
+            type="email"
+            [(ngModel)]="customerEmail"
+            required
+            maxlength="180"
+            autocomplete="email"
+            [placeholder]="i18n.t().bookingEmailPlaceholder"
+          />
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t().bookingPhoneLabel }}</span>
+          <input
+            name="customerPhone"
+            [(ngModel)]="customerPhone"
+            required
+            minlength="8"
+            maxlength="20"
+            autocomplete="tel"
+            [placeholder]="i18n.t().bookingPhonePlaceholder"
+          />
+        </label>
+
+        <div class="field">
+          <span>{{ i18n.t().paymentMethodLabel }}</span>
+          <div class="payment-options">
+            <label class="payment-option" [class.selected]="paymentMethod === 'cod'">
+              <input type="radio" name="paymentMethod" value="cod" [(ngModel)]="paymentMethod" />
+              <div>
+                <strong>{{ i18n.t().paymentCodTitle }}</strong>
+                <small>{{ i18n.t().paymentCodDesc }}</small>
+              </div>
+            </label>
+            <label class="payment-option" [class.selected]="paymentMethod === 'paymob'">
+              <input type="radio" name="paymentMethod" value="paymob" [(ngModel)]="paymentMethod" />
+              <div>
+                <strong>{{ i18n.t().paymentCardTitle }}</strong>
+                <small>{{ paymobEnabled() ? i18n.t().paymentCardDesc : i18n.t().paymentCardUnavailable }}</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>{{ i18n.t().bookingNoteLabel }}</span>
+          <textarea
+            name="customerNote"
+            [(ngModel)]="customerNote"
+            rows="2"
+            maxlength="500"
+            [placeholder]="i18n.t().bookingNotePlaceholder"
+          ></textarea>
+        </label>
+
+        @if (bookingMessage()) {
+          <p class="form-feedback" [class.success]="bookingSuccess()" [class.error]="!bookingSuccess() && !bookingBusy()">
+            {{ bookingMessage() }}
+          </p>
+        }
+
+        <button class="btn btn-primary btn-block" type="submit" [disabled]="bookingBusy()">
+          {{
+            bookingBusy()
+              ? paymentMethod === 'paymob'
+                ? i18n.t().paymentRedirecting
+                : i18n.t().bookingSubmitting
+              : paymentMethod === 'paymob'
+                ? i18n.t().bookingPaySubmit
+                : i18n.t().bookingSubmit
+          }}
+        </button>
+      </form>
+    }
+  </dialog>
+</div>
